@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <title>Set Timeline Coding (STC) | 9-in-1</title>
+
+    <link rel="icon" href="../assets/tdo-logo.png" type="image/png">
+    <link rel="stylesheet" href="style.css">
+
+    <!-- Add icon library -->
+    <link rel="stylesheet" href="./vendor/cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css">
+
+    <!-- Bootstrap CSS -->
+    <link href="./vendor/cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    
+    <script src="./vendor/cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+    <!-- Jquery library-->
+    <script src="./vendor/ajax.googleapis.com/ajax/libs/jquery/1.10.2/jquery.min.js"></script>
+
+    <!--ZIP file library-->
+    <script type="text/javascript" src="./vendor/cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
+    <script type="text/javascript" src="./vendor/cdn.jsdelivr.net/npm/file-saver@2.0.5/dist/FileSaver.min.js"></script>
+
+    <!--XLSX-->
+    <script src="./vendor/cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<style>html,body,.obs-panel,.mymodal{overscroll-behavior-y:contain}.obs-tools{padding:3.2rem .6rem 0}.obs-settings{position:absolute;top:8px;left:8px;z-index:4}.obs-toggle{display:grid;place-items:center;width:44px;height:44px;cursor:pointer;list-style:none;font-size:1.25rem;color:#495057}.obs-toggle::-webkit-details-marker{display:none}.obs-toggle::marker{content:""}.obs-panel{background:white;width:min(31rem,calc(100vw - 16px));max-height:calc(100vh - 65px);overflow:auto;box-shadow:0 4px 12px #0003}.obs-settings ~ #obs-original #exchangeButton{left:57px}#obs-original[inert]{opacity:.75}</style>
+    <script src="../assets/observation-recovery.js"></script>
+</head>
+
+
+
+<body>
+<details class="obs-settings">
+    <summary id="obs-gear" class="obs-toggle" title="Observation settings" aria-label="Show or hide observation settings">
+        <i class="fa fa-cog" aria-hidden="true"></i>
+    </summary>
+    <section class="obs-panel border rounded p-3">
+        <div class="d-flex justify-content-between align-items-center">
+            <h2 class="fs-5">Observation settings</h2>
+            <button type="button" class="btn-close p-2" aria-label="Close settings"
+                onclick="this.closest('details').open = false; document.getElementById('obs-gear').focus()"></button>
+        </div>
+        
+        <button type="button" class="btn btn-outline-primary mb-2" id="obs-save">Save current settings</button>
+        <label class="form-label" for="obs-selected">Saved settings</label>
+        <select id="obs-selected" class="form-select mb-2"></select>
+        <div class="d-flex flex-wrap gap-2">
+            <button type="button" class="btn btn-primary" id="obs-apply">Apply setting</button>
+            <button type="button" class="btn btn-outline-secondary" id="obs-edit">Rename</button>
+        </div>
+        <form id="obs-rename" class="mt-2" hidden>
+            <label for="obs-name" class="form-label">New setting name</label>
+            <input id="obs-name" class="form-control mb-2" maxlength="100" required>
+            <button type="submit" class="btn btn-primary">Save name</button>
+            <button type="button" class="btn btn-outline-secondary" id="obs-cancel">Cancel</button>
+        </form>
+        <p id="obs-notice" class="small mt-2 mb-0" role="status"></p>
+    </section>
+</details>
+<div class="obs-tools text-center">
+    <div id="obs-status" class="small mb-2" role="status">Recording is saved automatically once you start.</div>
+    <div class="d-flex flex-wrap justify-content-center gap-2">
+        <button type="button" class="btn btn-outline-secondary" id="obs-download" disabled>Download observation backup</button>
+        <button type="button" class="btn btn-outline-secondary" id="obs-import">Import observation backup</button>
+        <button type="button" class="btn btn-primary" id="obs-resume" hidden>Resume recording</button>
+        <input type="file" id="obs-file" accept=".json,application/json" hidden>
+    </div>
+</div>
+<div id="obs-original">
+    <button type="button" class="infoButton" id="infoButton" aria-label="About this tool" title="About this tool"><i class="fa fa-info-circle"></i></button>
+    <!-- The Modal -->
+    <div id="myModal" class="mymodal">
+        <!-- Modal content -->
+        <div class="mymodal-content">
+            <div class="mymodal-header">
+                <span class="close">&times;</span>
+                <h2>Set Timeline Coding (STC)</h2>
+            </div>
+            <div class="mymodal-body">
+                <p>Original release: STC1.0. Organize buttons into groups for timeline coding.</p>
+                <p>Produced by National Taiwan Normal University and adapted from a tool developed by Miikka Turkkila at the University of Helsinki.</p>
+                <p>Project lead: Minjie Zhang. Programming collaborator: Zhixiang Yang (names transliterated).</p>
+                <p><a href="license.html">Attribution, license and changes</a> · <a href="https://docs.google.com/presentation/d/1KmivS5UHlZ8FEp8Oum83xH5TpW6uZN_s/edit">Original user guide (Traditional Chinese)</a></p>
+                <p>National Taiwan Normal University School of Teacher Education(2026). Set timeline coding digital observation tool(1.0 version). National Taiwan Normal University.</p>
+                <img id="logo" width="200" src="../assets/tdo-logo.png" alt="TDO logo">
+            </div>
+            <div class="mymodal-footer">
+                <p class="m-0">Licensed under <a rel="license" href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a>.</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="container-xxl bg-success.bg-gradient">
+        <div class="d-flex justify-content-center pt-4">
+            <div class="d-flex align-items-center">
+                <button class="btn btn-primary btn-lg px-4 fs-2" id="startButton" value="Start">Start</button>
+            </div>
+            <div class="p-3">
+                <span class="fs-2" id="timerDisplay">00:00</span>
+            </div>
+            <div class="d-flex align-items-center">
+                <button class="btn btn-danger btn-lg px-4 fs-2" style="color:white" id="resetStop">Reset</button>
+            </div>
+        </div>
+        <div id="btnOP_div" class="d-flex align-items-center justify-content-center mb-2">
+            <span class="fs-3 mx-2">Add Button</span>
+            <button class="btn btn-secondary fs-5" id="addInput">+</button>
+        </div>
+        <hr>
+        
+        <div id="work_div" class="row justify-content-center col-12 col-md-10 col-xxl-8 g-2 mx-auto">
+
+            
+        </div>
+        <div id="btn_div" class="mt-4 d-none"></div>
+
+        <hr>
+        <div class="d-flex justify-content-center align-items-center py-2 flex-wrap btn-group" id="result_btns">
+            <div class="d-flex align-items-center">
+                <button class="btn btn-secondary fs-4 m-1 disabled" onclick="createTimeline()">Show result</button>
+            </div>
+            <div class="form-floating m-1" id="input-group">
+                <input class="form-control" type="text" id="filename" placeholder="Filename">
+                <label for="filename">Filename</label>
+            </div>
+            <div class="d-flex align-items-center">
+                <button class="btn btn-secondary fs-4 m-1 disabled" onclick="saveTimeline()">Save image</button>
+            </div>
+            <div class="d-flex align-items-center">
+                <button class="btn btn-secondary fs-4 m-1 disabled" onclick="exportToXlsx()"><i
+                        class="fa fa-download"></i>
+                    Download xlsx-file</button>
+            </div>
+        </div>
+        <br>
+        <div id="result_div" class="d-flex justify-content-center mb-2">
+        </div>
+    </div>
+
+    <script src="graph.js"></script>
+    <script src="tool.js"></script>
+
+    <script>
+        inputInitialize();
+        modalControl();
+    </script>
+    
+    <div id="groupSelectorModal" class="modal fade" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header border-0 pb-0">
+                    <h5 class="modal-title fw-bold">Choose group</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="group-list-container">
+                        <button type="button" class="group-item ungrouped-item" data-group="0">
+                            <span class="color-indicator"></span>
+                            <span class="group-label">Ungrouped</span>
+                        </button>
+
+                        <hr class="my-3 opacity-10">
+
+                        <div class="group-grid">
+                            <button type="button" class="group-item group-1" data-group="1">
+                                <span class="color-indicator"></span>
+                                <span class="group-label">Group 1</span>
+                            </button>
+                            <button type="button" class="group-item group-2" data-group="2">
+                                <span class="color-indicator"></span>
+                                <span class="group-label">Group 2</span>
+                            </button>
+                            <button type="button" class="group-item group-3" data-group="3">
+                                <span class="color-indicator"></span>
+                                <span class="group-label">Group 3</span>
+                            </button>
+                            <button type="button" class="group-item group-4" data-group="4">
+                                <span class="color-indicator"></span>
+                                <span class="group-label">Group 4</span>
+                            </button>
+                            <button type="button" class="group-item group-5" data-group="5">
+                                <span class="color-indicator"></span>
+                                <span class="group-label">Group 5</span>
+                            </button>
+                            <button type="button" class="group-item group-6" data-group="6">
+                                <span class="color-indicator"></span>
+                                <span class="group-label">Group 6</span>
+                            </button>
+                            <button type="button" class="group-item group-7" data-group="7">
+                                <span class="color-indicator"></span>
+                                <span class="group-label">Group 7</span>
+                            </button>
+                            <button type="button" class="group-item group-8" data-group="8">
+                                <span class="color-indicator"></span>
+                                <span class="group-label">Group 8</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+    <footer class="container text-center small py-3"><a href="../index.html">All nine tools</a> · <a href="license.html">Attribution and license</a></footer>
+</body>
+
+</html>

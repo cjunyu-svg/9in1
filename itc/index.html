@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <link href="../assets/tdo-logo.png" rel="icon" type="image/gif" />
+  <title>Interval Timeline Coding (ITC) | 9-in-1</title>
+  <meta http-equiv="content-type" content="text/html;charset=utf-8" />
+  <meta name="viewport" content="width=device-width">
+  <meta name="generator" content="Geany 1.32" />
+
+  <!-- Add icon library -->
+  <link rel="stylesheet" href="./vendor/cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
+  <link rel="stylesheet" href="style.css">
+
+  <!-- Bootstrap CSS -->
+  <link href="./vendor/cdn.jsdelivr.net/npm/bootstrap@5.1.1/dist/css/bootstrap.min.css" rel="stylesheet">
+
+  <!-- Jquery library-->
+  <script src="./vendor/ajax.googleapis.com/ajax/libs/jquery/1.10.2/jquery.min.js"></script>
+
+  <!--ZIP file library-->
+  <script src="./vendor/cdn.bootcdn.net/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+  <script src="./vendor/cdn.bootcdn.net/ajax/libs/FileSaver.js/2.0.5/FileSaver.min.js"></script>
+
+   <!--XLSX file library-->
+    <script src="./vendor/cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<style>html,body,.obs-panel,.mymodal{overscroll-behavior-y:contain}.obs-tools{padding:3.2rem .6rem 0}.obs-settings{position:absolute;top:8px;left:8px;z-index:4}.obs-toggle{display:grid;place-items:center;width:44px;height:44px;cursor:pointer;list-style:none;font-size:1.25rem;color:#495057}.obs-toggle::-webkit-details-marker{display:none}.obs-toggle::marker{content:""}.obs-panel{background:white;width:min(31rem,calc(100vw - 16px));max-height:calc(100vh - 65px);overflow:auto;box-shadow:0 4px 12px #0003}.obs-settings ~ #obs-original #exchangeButton{left:57px}#obs-original[inert]{opacity:.75}</style>
+    <script src="../assets/observation-recovery.js"></script>
+</head>
+
+
+<body>
+<details class="obs-settings">
+    <summary id="obs-gear" class="obs-toggle" title="Observation settings" aria-label="Show or hide observation settings">
+        <i class="fa fa-cog" aria-hidden="true"></i>
+    </summary>
+    <section class="obs-panel border rounded p-3">
+        <div class="d-flex justify-content-between align-items-center">
+            <h2 class="fs-5">Observation settings</h2>
+            <button type="button" class="btn-close p-2" aria-label="Close settings"
+                onclick="this.closest('details').open = false; document.getElementById('obs-gear').focus()"></button>
+        </div>
+        
+        <button type="button" class="btn btn-outline-primary mb-2" id="obs-save">Save current settings</button>
+        <label class="form-label" for="obs-selected">Saved settings</label>
+        <select id="obs-selected" class="form-select mb-2"></select>
+        <div class="d-flex flex-wrap gap-2">
+            <button type="button" class="btn btn-primary" id="obs-apply">Apply setting</button>
+            <button type="button" class="btn btn-outline-secondary" id="obs-edit">Rename</button>
+        </div>
+        <form id="obs-rename" class="mt-2" hidden>
+            <label for="obs-name" class="form-label">New setting name</label>
+            <input id="obs-name" class="form-control mb-2" maxlength="100" required>
+            <button type="submit" class="btn btn-primary">Save name</button>
+            <button type="button" class="btn btn-outline-secondary" id="obs-cancel">Cancel</button>
+        </form>
+        <p id="obs-notice" class="small mt-2 mb-0" role="status"></p>
+    </section>
+</details>
+<div class="obs-tools text-center">
+    <div id="obs-status" class="small mb-2" role="status">Recording is saved automatically once you start.</div>
+    <div class="d-flex flex-wrap justify-content-center gap-2">
+        <button type="button" class="btn btn-outline-secondary" id="obs-download" disabled>Download observation backup</button>
+        <button type="button" class="btn btn-outline-secondary" id="obs-import">Import observation backup</button>
+        <button type="button" class="btn btn-primary" id="obs-resume" hidden>Resume recording</button>
+        <input type="file" id="obs-file" accept=".json,application/json" hidden>
+    </div>
+</div>
+<div id="obs-original">
+  <button type="button" class="infoButton" id="infoButton" aria-label="About this tool" title="About this tool"><i class="fa fa-info-circle"></i></button>
+  <!-- The Modal -->
+  <div id="myModal" class="mymodal">
+    <!-- Modal content -->
+    <div class="mymodal-content">
+      <div class="mymodal-header">
+        <span class="close">&times;</span>
+        <h2>Interval Timeline Coding (ITC)</h2>
+      </div>
+      <div class="mymodal-body">
+                <p>Original release: ITC1.1. Observe subjects in rounds at fixed or manual intervals.</p>
+                <p>Produced by National Taiwan Normal University and adapted from a tool developed by Miikka Turkkila at the University of Helsinki.</p>
+                <p>Project lead: Minjie Zhang. Programming collaborator: Zhixiang Yang (names transliterated).</p>
+                <p><a href="license.html">Attribution, license and changes</a> · <a href="https://docs.google.com/presentation/d/1SULJCZcvObtt9EswC2JBfWP_fjWJI5DL/edit">Original user guide (Traditional Chinese)</a></p>
+                <p>National Taiwan Normal University(2024). Interval timeline coding digital observation tool(1.1 version). The training and counseling plan for primary and secondary school teachers&#39; professional development at 2024.</p>
+                <img id="logo" width="200" src="../assets/tdo-logo.png" alt="TDO logo">
+            </div>
+            <div class=" mymodal-footer">
+                <p class="m-0">Licensed under <a rel="license" href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a>.</p>
+      </div>
+    </div>
+  </div>
+  <div class="container">
+    <div class="d-flex justify-content-center pt-4">
+      <div class="d-flex align-items-center">
+        <button class="btn btn-primary btn-lg px-4 fs-2" id="bM" style="color:white" ;
+          onclick="masterStartStop()">Start</button>
+      </div>
+      <div class="p-3">
+        <span class="fs-2" id="MasterTime">00:00</span>
+      </div>
+      <div class="d-flex align-items-center">
+        <button class="btn btn-danger btn-lg px-4 fs-2" id="resetStop" onclick="resetStop()">Reset</button>
+      </div>
+    </div>
+    <hr>
+    <div class="d-flex flex-wrap justify-content-center mb-3" id="parameterSetting">
+      <div class="row col-5 col-sm-4 col-md-3 col-lg-2 me-2 mb-2">
+        <div class="input-group ">
+          <label class="input-group-text" for="OBnum">Objects</label>
+          <input class="form-control mx-0" type="number" name="OBnum" id="OBnum" min="1" step="1" value="1">
+        </div>
+      </div>
+      <div class="col-auto mb-2">
+        <button class="btn fs-5 pe-3 btn-secondary" onclick="removeInput()">-</button>
+        <button class="btn fs-5 btn-secondary" onclick="addInput('')">+</button>
+      </div>
+      <div class="row col-auto ms-2 mb-2">
+        <div class="input-group">
+          <label class="input-group-text" for="OBperiod">Interval</label>
+          <select class="form-select" id="OBperiod">
+            <option selected value="0">Manual</option>
+            <option value="3">3 sec</option>
+            <option value="5">5 sec</option>
+            <option value="10">10 sec</option>
+            <option value="15">15 sec</option>
+            <option value="20">20 sec</option>
+            <option value="30">30 sec</option>
+          </select>
+        </div>
+      </div>
+    </div>
+    <div class="d-flex justify-content-center d-none" id="runningInfo">
+      <span class="me-3 fs-2" id="roundNum">Rounds: 1</span>
+      <span class="me-3 fs-2" id="OBobject"></span>
+    </div>
+    <div class="d-flex justify-content-center my-3">
+      <div id="divButtons" class="d-flex flex-wrap gap-2 d-grid mx-auto justify-content-center col-12  col-lg-10">
+      </div>
+    </div>
+
+    <div class="d-flex justify-content-center d-none" id="manualBtn">
+      <button class="btn btn-lg btn-success fs-1 col-5" onclick="manualBtn()">Enter</button>
+    </div>
+    <hr>
+    <div class="d-flex justify-content-center align-items-center py-2 flex-wrap" id="divGetDate">
+      <div class="d-flex align-items-center">
+        <button class="btn btn-secondary fs-4 m-1 disabled" onclick="showResult()">Show result</button>
+      </div>
+      <div class="form-floating m-1" id="input-group">
+        <input class="form-control" type="text" id="filename" placeholder="Filename">
+        <label for="filename">Filename</label>
+      </div>
+      <div class="d-flex align-items-center">
+        <button class="btn btn-secondary m-1 fs-4 dropdown-toggle disabled" id="download" type="button"
+          id="dropdownMenuButton1" data-bs-toggle="dropdown" aria-expanded="false"><i class=" fa
+            fa-download"></i>
+          Download file</button>
+        <ul class="dropdown-menu dropdown-menu-dark" aria-labelledby="download">
+          <li><button class="dropdown-item" onclick="getXlsxdata()">Records(.xlsx)</button></li>
+          <li><button class="dropdown-item" onclick="saveTimeline(0)">BarChart(.png)</button></li>
+          <li><button class="dropdown-item" onclick="saveTimeline(1)">PieChart(.png)</button></li>
+          <li><button class="dropdown-item" onclick="downloadTables()">Statistical table(.html)</button></li>
+          <li><button class="dropdown-item" onclick="downloadZipFile()">All files(.zip)</button></li>
+        </ul>
+      </div>
+    </div>
+    <br>
+    <div id="divTimeline" class="d-flex justify-content-center mb-2"></div>
+    <div id="divPieChart" class="d-flex justify-content-center mb-2"></div>
+    <div id="divTable" class="d-flex justify-content-center mb-2"></div>
+  </div>
+
+  <!-- Optional JavaScript -->
+  <script src="./vendor/cdn.jsdelivr.net/npm/@popperjs/core@2.10.1/dist/umd/popper.min.js">
+    </script>
+  <script src="./vendor/cdn.jsdelivr.net/npm/bootstrap@5.1.1/dist/js/bootstrap.min.js">
+    </script>
+
+  <script type="text/javascript" src="tool.js"></script>
+  <script type="text/javascript" src="graph.js"></script>
+
+  <script>
+    inptGen();
+  </script>
+</div>
+    <footer class="container text-center small py-3"><a href="../index.html">All nine tools</a> · <a href="license.html">Attribution and license</a></footer>
+</body>
+
+</html>

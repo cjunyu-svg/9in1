@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <link href="../assets/tdo-logo.png" rel="icon" type="image/gif" />
+    <title>Universal Timeline Coding (UTC) | 9-in-1</title>
+    <meta http-equiv="content-type" content="text/html;charset=utf-8" />
+    <meta name="viewport" content="width=device-width">
+    <meta name="generator" content="Geany 1.32" />
+
+    <!-- Add icon library -->
+    <link rel="stylesheet" href="./vendor/cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
+
+    <!-- Bootstrap CSS -->
+    <link href="./vendor/cdn.jsdelivr.net/npm/bootstrap@5.1.1/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <!-- Jquery library-->
+    <script src="./vendor/ajax.googleapis.com/ajax/libs/jquery/1.10.2/jquery.min.js"></script>
+
+    <!-- SheetJS -->
+    <script src="./vendor/cdn.sheetjs.com/xlsx-0.20.0/package/dist/xlsx.full.min.js"></script>
+
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .preset-menu {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            z-index: 2;
+        }
+        .preset-toggle {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 44px;
+            height: 44px;
+            cursor: pointer;
+            border: 0;
+            border-radius: 0.5rem;
+            color: #495057;
+            list-style: none;
+        }
+        .preset-toggle::-webkit-details-marker { display: none; }
+        .preset-toggle::marker { content: ""; }
+        .preset-toggle:hover, .preset-toggle:focus-visible {
+            background: #e9ecef;
+            outline: 2px solid #0d6efd;
+            outline-offset: 2px;
+        }
+        .preset-panel {
+            width: min(32rem, calc(100vw - 20px));
+            background: #fff;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, .18);
+        }
+        .preset-panel select { min-width: min(14rem, 100%); }
+    </style>
+
+</head>
+
+
+
+<body>
+    <button type="button" class="infoButton" id="infoButton" aria-label="About this tool" title="About this tool"><i class="fa fa-info-circle"></i></button>
+    <!-- The Modal -->
+    <div id="myModal" class="mymodal">
+        <!-- Modal content -->
+        <div class="mymodal-content">
+            <div class="mymodal-header">
+                <span class="close">&times;</span>
+                <h2>Universal Timeline Coding (UTC)</h2>
+            </div>
+            <div class="mymodal-body">
+                <p>Original release: UTC1.1. Mark the start and end of observation events.</p>
+                <p>Produced by National Taiwan Normal University and adapted from a tool developed by Miikka Turkkila at the University of Helsinki.</p>
+                <p>Project lead: Minjie Zhang. Programming collaborator: Zhixiang Yang (names transliterated).</p>
+                <p><a href="license.html">Attribution, license and changes</a> · <a href="https://docs.google.com/presentation/d/1isseZykshfq5tnNVhbSkRiHfAa62zmE_/edit">Original user guide (Traditional Chinese)</a></p>
+                <p>National Taiwan Normal University(2024). Universal timeline coding digital observation tool(1.1 version). The training and counseling plan for primary and secondary school teachers&#39; professional development at 2024.</p>
+                <img id="logo" width="200" src="../assets/tdo-logo.png" alt="TDO logo">
+            </div>
+            <div class="mymodal-footer">
+                <p class="m-0">Licensed under <a rel="license" href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a>.</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="d-flex justify-content-center pt-4">
+            <div class="d-flex align-items-center">
+                <button class="btn btn-primary btn-lg px-4 fs-2" id="bM" value="Start"
+                    onclick="masterStartStop()">Start</button>
+            </div>
+            <div class="p-3">
+                <span class="fs-2" id="MasterTime">00:00</span>
+            </div>
+            <div class="d-flex align-items-center">
+                <button class="btn btn-danger btn-lg px-4 fs-2" onclick="ticker.clear();">Reset</button>
+            </div>
+        </div>
+        <div id="sessionStatus" class="small text-muted text-center" role="status" aria-live="polite">
+            Recording is saved automatically in this browser. Select Reset to clear it.
+        </div>
+        <details id="presetMenu" class="preset-menu" aria-label="Button settings">
+            <summary class="preset-toggle" aria-label="Show or hide button settings" title="Button settings">
+                <i class="fa fa-cog fa-lg" aria-hidden="true"></i>
+            </summary>
+        <section class="preset-panel border rounded p-3 mt-2">
+            <div class="d-flex justify-content-between align-items-start">
+                <h2 class="fs-5">Button settings</h2>
+                <button type="button" class="btn-close p-2" aria-label="Close button settings"
+                    onclick="document.getElementById('presetMenu').open = false"></button>
+            </div>
+            <p class="small mb-2">Settings are saved in this browser on this device.</p>
+            <div class="d-flex flex-wrap gap-2 align-items-end">
+                <button type="button" class="btn btn-outline-primary" onclick="savePreset()">Save current button settings</button>
+                <div class="flex-grow-1">
+                    <label for="presetSelect" class="form-label mb-1">Saved settings</label>
+                    <select id="presetSelect" class="form-select"><option value="">Select a setting</option></select>
+                </div>
+                <button type="button" class="btn btn-primary" onclick="applyPreset()">Apply setting</button>
+                <button type="button" class="btn btn-outline-secondary" onclick="renamePreset()">Rename</button>
+            </div>
+            <div id="renameControls" class="mt-3" hidden>
+                <label for="presetNewName" class="form-label">New setting name</label>
+                <div class="d-flex flex-wrap gap-2">
+                    <input id="presetNewName" class="form-control flex-grow-1" type="text" maxlength="100" style="min-width: 12rem; width: auto">
+                    <button type="button" class="btn btn-primary" onclick="confirmPresetRename()">Save name</button>
+                    <button type="button" class="btn btn-outline-secondary" onclick="cancelPresetRename()">Cancel</button>
+                </div>
+            </div>
+            <div id="presetStatus" class="small mt-2" role="status" aria-live="polite"></div>
+        </section>
+        </details>
+
+        <hr>
+        <div class="d-flex row justify-content-center" id="setting">
+            <div id="infoDiv" class="d-flex row justify-content-center">
+                <div class="col-auto">
+                    <button class="btn fs-4 mb-2 px-3 btn-secondary" onclick="removeInput()">-</button>
+                    <button class="btn fs-4 mb-2 btn-secondary" onclick="addInput('')">+</button>
+                </div>
+            </div>
+        </div>
+        <div class="d-flex justify-content-center my-3">
+            <div id="divButtons" class="d-flex flex-wrap gap-2 justify-content-center col-12 col-md-10 col-lg-8">
+            </div>
+        </div>
+        <hr>
+        <div class="d-flex justify-content-center align-items-center py-2 flex-wrap btn-group" id="divOperate">
+            <div class="d-flex align-items-center">
+                <button class="btn btn-secondary fs-4 m-1 disabled" onclick="createTimeline()">Show result</button>
+            </div>
+            <div class="form-floating m-1" id="input-group">
+                <input class="form-control" type="text" id="filename" placeholder="Filename">
+                <label for="filename">Filename</label>
+            </div>
+            <div class="d-flex align-items-center">
+                <button class="btn btn-secondary fs-4 m-1 disabled" onclick="saveTimeline()">Save image</button>
+            </div>
+            <div class="d-flex align-items-center">
+                <button class="btn btn-secondary fs-4 m-1 disabled" onclick="getData()"><i class="fa fa-download"></i>
+                    Download xlsx-file</button>
+            </div>
+        </div>
+        <br>
+        <div id="divTimeline" class="d-flex justify-content-center mb-2">
+        </div>
+    </div>
+
+    <script src="graph.js"></script>
+    <script src="tool.js"></script>
+
+<script>
+        inptGen();
+        restoreSession();
+        refreshPresets();
+        document.getElementById("filename").addEventListener("input", function () {
+            filename = this.value;
+            saveSession();
+        });
+    </script>
+
+    <footer class="container text-center small py-3"><a href="../index.html">All nine tools</a> · <a href="license.html">Attribution and license</a></footer>
+</body>
+
+</html>
